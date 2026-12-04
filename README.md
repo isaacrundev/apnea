@@ -84,6 +84,19 @@ node scripts/shots.mjs    # assets/store/shot-*.png    ← 360×360 透明圓形
 
 截圖要先把真錶截圖（480×480 png，Zepp App 開發者模式的「手錶截圖」）丟進 `assets/store/raw/`，再跑 `scripts/shots.mjs`：它會縮成 360×360、把四角遮成透明圓（圓外不留邊）。每個上架語系至少 3 張。
 
+### 打包後 appName 會變 null（商店列表顯示 NULL）
+
+zpm 3.4.x 打包 `device.zip/app.json` 時把 `app.*` 攤平到最外層，卻**不補**最外層 `appName`，只留 `i18n.<lang>.appName`。
+手錶端讀 `i18n`（正常），Zepp 手機 App 的應用程式列表讀最外層 → 顯示 `NULL`。打包器缺陷，不是 UI bug。
+
+每次 `zeus build` 之後補一次（就地改寫 `dist/*.zab`，可重複跑）：
+
+```bash
+node scripts/fix-appname.mjs
+```
+
+驗證：解 zab → 取 480x480 的 zpk → 解 `device.zip` → `app.json` 最外層 `appName` 必須是字串。
+
 ## 語言
 
 界面文字全部走 `utils/i18n.js` 的 `t('key', cfg)`，字典裡有 `zh`（繁中）與 `en` 兩份，key 必須一一對應。
